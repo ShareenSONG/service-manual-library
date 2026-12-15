@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Heat pump installation, troubleshooting, and specialized training.">
+  <title>Heat Pump Service Manual Library</title>
+  <link rel="stylesheet" href="vendor/pdfjs/web/pdf_viewer.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="workspace" id="workspace">
+    <aside class="library-sidebar" id="sidebar" aria-label="Service library navigation">
+      <form class="search" id="search">
+        <label class="sr-only" for="keyword">Error code or keyword</label>
+        <input id="keyword" type="search" placeholder="Error code or keyword" autocomplete="off" aria-controls="results" aria-expanded="false">
+        <button type="submit"><span class="icon icon-search" aria-hidden="true"></span>Search</button>
+      </form>
+      <div class="search-results" id="results" aria-label="Search suggestions" hidden></div>
+      <nav class="tree" id="tree" aria-label="Library contents"></nav>
+    </aside>
+    <button class="split-toggle" id="split-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse contents" title="Collapse contents"></button>
+    <main class="viewer" id="viewer">
+      <header class="library-toolbar">
+        <div class="breadcrumb" id="breadcrumb">Introduction</div>
+        <div class="tools">
+          <button class="tool" id="fullscreen" type="button" aria-label="Full screen" title="Full screen"><span aria-hidden="true">⤢</span></button>
+          <a class="tool" id="new-window" target="_blank" rel="noopener" aria-label="Open in a new window" title="Open in a new window"><span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="view-body" id="view-body" tabindex="-1"></div>
+    </main>
+  </div>
+</body>
+</html>

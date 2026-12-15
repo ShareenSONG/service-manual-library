@@ -1,0 +1,99 @@
+[
+  {
+    "id": "training-two-zone-control",
+    "title": "2-Zone Control Application",
+    "file": "content/training/two-zone-control.pdf",
+    "keywords": "dual zone two zones zone a zone b floor heating buffer tank"
+  },
+  {
+    "id": "training-three-way-valve",
+    "title": "3-Way Valve Control and Installation",
+    "file": "content/training/three-way-valve.pdf",
+    "keywords": "3 way three way diverter mixing valve S3V1 S3V2 S3V3"
+  },
+  {
+    "id": "training-ahs-settings",
+    "title": "AHS Control and Settings",
+    "file": "content/training/ahs-settings.pdf",
+    "keywords": "auxiliary heat source auxiliary boiler external heater Twout3"
+  },
+  {
+    "id": "training-ambient-compensation",
+    "title": "Ambient Temp. Compensation Curve",
+    "file": "content/training/ambient-compensation.pdf",
+    "keywords": "ambient temperature weather compensation heating curve"
+  },
+  {
+    "id": "training-anti-freeze",
+    "title": "Anti-freeze Protection",
+    "file": "content/training/anti-freeze.pdf",
+    "keywords": "antifreeze freeze protection frost protection glycol Atfr"
+  },
+  {
+    "id": "training-cascade-installation",
+    "title": "Cascade Installation and Configuration",
+    "file": "content/training/cascade-installation.pdf",
+    "keywords": "cascade multiple units wiring dip switch address buffer tank E162 master"
+  },
+  {
+    "id": "training-crankcase-bottom-heater",
+    "title": "Crankcase Heater and Bottom Heater",
+    "file": "content/training/crankcase-bottom-heater.pdf",
+    "keywords": "compressor preheat drain pan bottom heater"
+  },
+  {
+    "id": "training-defrost-control",
+    "title": "Defrost Control",
+    "file": "content/training/defrost-control.pdf",
+    "keywords": "defrost frost coil fin timed defrost ice"
+  },
+  {
+    "id": "training-dhw-tbh",
+    "title": "DHW Settings and TBH",
+    "file": "content/training/dhw-tbh.pdf",
+    "keywords": "domestic hot water tank booster heater disinfection DHW pump THWt"
+  },
+  {
+    "id": "training-di-remote-control",
+    "title": "DI Custom and Remote Control",
+    "file": "content/training/di-remote-control.pdf",
+    "keywords": "DI terminal dry contact digital input remote switch MODE_WIRE_CTRL RT_CTRL"
+  },
+  {
+    "id": "training-ibh-settings",
+    "title": "IBH Control and Settings",
+    "file": "content/training/ibh-settings.pdf",
+    "keywords": "internal backup heater auxiliary electric heater IBH_GEAR"
+  },
+  {
+    "id": "training-wired-controller-settings",
+    "title": "Key Settings in Wired Controller in Commission",
+    "file": "content/training/wired-controller-settings.pdf",
+    "keywords": "display wired controller setup commissioning parameters"
+  },
+  {
+    "id": "training-pump-operation",
+    "title": "Pump Operation and Control",
+    "file": "content/training/pump-operation.pdf",
+    "keywords": "water circulation pump PUMPf PUMPo flow temperature difference"
+  },
+  {
+    "id": "training-room-temperature",
+    "title": "Room Temperature Control and Application",
+    "file": "content/training/room-temperature.pdf",
+    "keywords": "room temp thermostat heating cooling zone temperature"
+  },
+  {
+    "id": "training-sg-ready-pv-ready",
+    "title": "SG READY & PV READY",
+    "file": "content/training/sg-ready-pv-ready.pdf",
+    "keywords": "smart grid photovoltaic solar PV mode SG1 SG2 EVU"
+  },
+  {
+    "id": "training-faq",
+    "title": "Heat Pump Settings Training FAQ",
+    "file": "content/training/heat-pump-settings-faq.html",
+    "format": "html",
+    "keywords": "E12 E162 defrost anti-freeze frost protection crankcase heater bottom heater IBH AHS DHW TBH pump three-way valve two-zone room temperature thermostat cascade SG READY PV READY DI remote control"
+  }
+]
