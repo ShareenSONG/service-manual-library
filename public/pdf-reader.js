@@ -20,7 +20,7 @@ function button(symbol, label) {
   return control;
 }
 
-export async function mountPdf(host, file, title, signal) {
+export async function mountPdf(host, file, title, signal, position) {
   const bar = item("div", "pdf-bar");
   const previous = button("‹", "Previous page");
   const next = button("›", "Next page");
@@ -77,6 +77,13 @@ export async function mountPdf(host, file, title, signal) {
   };
   eventBus.on("pagesinit", () => {
     pdfViewer.currentScaleValue = "page-width";
+    if (position.page) {
+      pdfViewer.currentPageNumber = position.page;
+      const view = pdfViewer.getPageView(position.page - 1);
+      if (position.y > 80) {
+        container.scrollTop = view.div.offsetTop + (position.y - 18) * view.viewport.scale;
+      }
+    }
     pageInput.max = String(pdfViewer.pagesCount);
     total.textContent = `/ ${pdfViewer.pagesCount}`;
     for (const control of [pageInput, smaller, larger, fitWidth]) control.disabled = false;

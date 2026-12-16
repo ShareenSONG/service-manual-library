@@ -66,7 +66,7 @@ function showWelcome(title, description) {
 }
 
 let pdfSession;
-async function showPdf(file, title) {
+async function showPdf(file, title, position) {
   const session = new AbortController();
   pdfSession = session;
   const host = make("div", "document");
@@ -76,7 +76,7 @@ async function showPdf(file, title) {
   viewBody.replaceChildren(host);
   try {
     const { mountPdf } = await import("./pdf-reader.js");
-    if (!session.signal.aborted) await mountPdf(host, file, title, session.signal);
+    if (!session.signal.aborted) await mountPdf(host, file, title, session.signal, position);
   } catch (error) {
     if (session.signal.aborted) return;
     console.error(error);
@@ -86,29 +86,6 @@ async function showPdf(file, title) {
     link.download = `${title}.pdf`;
     host.replaceChildren(status, link);
   }
-}
-
-function appendNav(parent, links) {
-  const nav = make("nav");
-  nav.setAttribute("aria-label", "Related sections");
-  for (const [label, id] of links) nav.append(routeLink(label, id));
-  parent.append(nav);
-}
-
-function showFaultRecord(fault) {
-  const article = make("article", "detail");
-  article.append(make("h1", "", faultLabel(fault)));
-  const details = make("dl");
-  for (const [label, value] of [
-    ["Manual description", fault.title],
-    ["Error category", fault.group],
-    ["Manual note", fault.note],
-  ]) {
-    if (value) details.append(make("dt", "", label), make("dd", "", value));
-  }
-  article.append(details, make("p", "", "This entry comes from the error code table. Contact your supplier or service team for help resolving the fault."));
-  appendNav(article, [["View the error code table", "16.4"], ["View troubleshooting precautions", "16.2"]]);
-  viewBody.replaceChildren(article);
 }
 
 function setFolder(button, open) {
@@ -202,10 +179,6 @@ async function loadCatalog(file) {
   return response.json();
 }
 
-function readableCode(code) {
-  return code.normalize("NFKC");
-}
-
 function searchText(value) {
   return normalize(value).replace(/[^A-Z0-9]+/g, " ").trim();
 }
@@ -223,7 +196,7 @@ const manualKeywords = {
 const symptomKeywords = {
   "16.3.1": "poor heating cooling performance no heat no cooling",
   "16.3.2": "water target setpoint not reaching cold outlet temperature",
-  "16.3.3": "compressor wont start tripped not starting no start",
+  "16.3.3": "compressor won t wont start tripped not starting no start",
   "16.3.4": "noise vibration rattling loud system commissioning",
   "16.3.5": "noisy pump cavitation vibration",
   "16.3.6": "safety relief valve discharge opens water pressure",
@@ -232,61 +205,69 @@ const symptomKeywords = {
   "16.3.9": "high pressure hot water tap tapping point",
 };
 
+const siteTitle = "House Heat Pump Service Manual Library";
+
 async function initialize() {
-  showWelcome("Heat Pump Service Manual Library", "Loading the service library…");
-  const [library, training] = await Promise.all([loadCatalog("library"), loadCatalog("training")]);
-  const sections = new Map(library.sections.map(section => [section.id, section]));
-  const faultById = new Map(library.faults.map(fault => [fault.id, { ...fault, code: readableCode(fault.code) }]));
-  const trainingById = new Map(training.map(entry => [entry.id, entry]));
-  const manual = library.sections.filter(section => Number(section.id.split(".")[0]) <= 15);
-  const symptoms = library.sections.filter(section => section.parent === "16.3");
-  const procedures = library.sections.filter(section => section.parent === "16.4" && section.id !== "16.4.20");
-  const manualChapters = manual.filter(section => !section.parent);
-
-  const documentItem = ({ id, title }) => listItem(title, { id, glyph: "document" });
+  showWelcome(siteTitle, "Loading the service library…");
+  const [models, training] = await Promise.all([loadCatalog("library"), loadCatalog("training")]);
   const directory = make("ul");
-  directory.append(
-    listItem("Introduction", { id: "-1", glyph: "book" }),
-    listItem(MANUAL, { children: manualChapters.map(documentItem) }),
-    listItem(TRAINING, { children: training.map(documentItem) }),
-    listItem(CODED, { children: [
-      ...procedures.map(documentItem),
-      documentItem({ id: "16.4", title: "Error Code Table" }),
-      documentItem(sections.get("16.4.20")),
-    ] }),
-    listItem(SYMPTOMS, { children: symptoms.map(documentItem) }),
-  );
+  directory.append(listItem("Introduction", { id: "-1", glyph: "book" }));
+  const pages = new Map();
+  const catalog = [];
+
+  for (const model of models) {
+    const series = model.id === "x7" ? "X7 (M+)" : "X5 (M-)";
+    const route = id => model.id + "-" + id;
+    const sections = new Map(model.sections.map(section => [section.id, section]));
+    const folders = new Map([MANUAL, TRAINING, CODED, SYMPTOMS].map(name => [name, []]));
+
+    function register(item, category, kind, keywords = "", visible = true) {
+      const id = route(item.id);
+      const detail = series + " / " + category;
+      pages.set(id, { ...item, detail, parent: item.parent && route(item.parent) });
+      if (visible) folders.get(category).push(listItem(item.title, { id, glyph: "document" }));
+      if (!kind) return;
+      const scope = category === MANUAL ? "manual" : category === TRAINING ? "training" : "solutions";
+      catalog.push({
+        id, label: item.title, code: item.code, detail, kind, scope,
+        text: searchText([series, item.title, keywords].join(" ")),
+        titleText: searchText(item.title),
+      });
+    }
+
+    register({ id: "full", title: "Full Installer Manual", file: model.full }, MANUAL, "Manual");
+    for (const section of model.sections) {
+      const key = section.id;
+      const chapter = key.split(".")[0];
+      if (chapter !== "16") {
+        register({ ...section, parent: chapter }, MANUAL, "Manual", manualKeywords[key], key === chapter);
+      } else if (key.startsWith("16.3.")) {
+        const terms = key === "16.3.7" && model.id === "x5" ? "leaking relief valve" : symptomKeywords[key];
+        register(section, SYMPTOMS, "Solution", terms);
+      } else if (key.startsWith("16.4.")) {
+        register(section, CODED, section.title.includes("recovery") ? "Guide" : null);
+      } else {
+        register(section, key === "16.3" ? SYMPTOMS : CODED, "Guide", "", key === "16.4" || key === "16.2");
+      }
+    }
+    for (const lesson of training) register(lesson, TRAINING, "Training", lesson.keywords);
+    for (const fault of model.faults) {
+      const routes = fault.routes.length ? fault.routes : ["16.4"];
+      for (const key of routes) {
+        const target = sections.get(key);
+        const suffix = routes.length > 1 ? " · " + key : "";
+        const title = faultLabel(fault) + suffix;
+        register({
+          ...target, title, code: fault.code, parent: key,
+          id: fault.code.replace(/\s/g, "") + "-" + key,
+          page: fault.routes.length ? target.page : fault.page,
+        }, CODED, fault.routes.length ? "Solution" : "Error Code", "", false);
+      }
+    }
+    const children = Array.from(folders, ([name, items]) => listItem(name, { children: items }));
+    directory.append(listItem(series, { children }));
+  }
   tree.append(directory);
-
-  const catalog = [
-    ...[...faultById.values()].map(fault => ({
-      id: fault.id, label: faultLabel(fault), code: fault.code,
-      detail: `${CODED} / ${fault.section ? sections.get(fault.section).title : fault.group}`,
-      kind: fault.section ? "Solution" : "Error Code", scope: "solutions", keywords: fault.note,
-    })),
-    ...symptoms.map(section => ({
-      id: section.id, label: section.title, detail: SYMPTOMS,
-      kind: "Solution", scope: "solutions", keywords: symptomKeywords[section.id],
-    })),
-    ...["16.1", "16.2", "16.4", "16.4.20"].map(id => ({
-      id, label: id === "16.4" ? "Error Code Table" : sections.get(id).title,
-      detail: id.startsWith("16.4") ? CODED : "Troubleshooting guidance",
-      kind: "Guide", scope: "solutions", keywords: sections.get(id).title,
-    })),
-    ...manual.map(section => ({
-      id: section.id, label: section.title, detail: section.parent ? `${MANUAL} / ${sections.get(section.parent).title}` : MANUAL,
-      kind: "Manual", scope: "manual", keywords: manualKeywords[section.id],
-    })),
-    ...training.map(entry => ({
-      id: entry.id, label: entry.title, detail: TRAINING,
-      kind: "Training", scope: "training", keywords: entry.keywords,
-    })),
-  ].map(entry => ({
-    ...entry,
-    text: searchText([entry.label, entry.keywords].filter(Boolean).join(" ")),
-    titleText: searchText(entry.label),
-  }));
-
   const references = [
     ["solutions", "Solutions", "E169", "Enter a code such as E169, or describe a symptom such as “compressor won't start”."],
     ["manual", "Manual", "hydraulic installation", "Look for a manual topic, such as “hydraulic installation”."],
@@ -298,39 +279,25 @@ async function initialize() {
   function render() {
     pdfSession?.abort();
     const id = currentId();
-    const section = sections.get(id);
-    const fault = faultById.get(id);
-    const lesson = trainingById.get(id);
-    const solution = fault?.section ? sections.get(fault.section) : null;
-    const prefix = id.startsWith("16.4") ? CODED : id.startsWith("16.3") ? SYMPTOMS :
-      id.startsWith("16") ? "Troubleshooting" : MANUAL;
-    const title = fault ? `${CODED} / ${faultLabel(fault)}` :
-      section ? `${prefix} / ${section.title}` :
-      lesson ? `${TRAINING} / ${lesson.title}` : id === "full" ? "Full Installer Technical Manual" : "Introduction";
+    const page = pages.get(id);
+    const title = page ? page.detail + " / " + page.title : "Introduction";
     breadcrumb.textContent = title;
     breadcrumb.title = title;
-    document.title = `${title} | Heat Pump Service Manual Library`;
+    document.title = title + " | " + siteTitle;
     const newUrl = new URL(location.href);
     newUrl.searchParams.set("reader", "1");
-    newUrl.hash = hash(id);
     newWindow.href = newUrl.href;
-
-    if (solution) showPdf(solution.file, `${faultLabel(fault)} — ${solution.id}`);
-    else if (fault) showFaultRecord(fault);
-    else if (lesson?.format === "html") {
+    if (page?.format === "html") {
       const frame = make("iframe", "resource-frame");
-      frame.title = lesson.title;
-      frame.src = lesson.file;
+      frame.title = page.title;
+      frame.src = page.file;
       viewBody.replaceChildren(frame);
-    } else if (lesson) showPdf(lesson.file, lesson.title);
-    else if (section) showPdf(section.file, section.title);
-    else if (id === "full") showPdf(library.full, title);
-    else if (id === "-1") {
-      showWelcome("Welcome to the Service Manual Library", "Search by error code or symptom, or browse the installer manual and specialized training in the contents.");
-    } else showWelcome("This item could not be found", "Choose a document from the contents or search by error code, symptom, or topic.");
-
-    const chapterId = section && Number(section.id.split(".")[0]) <= 15 ? section.id.split(".")[0] : null;
-    selectTreeLinks(id, solution?.id ?? chapterId);
+    } else if (page) {
+      showPdf(page.file, title, page);
+    } else {
+      showWelcome(siteTitle, "Choose X7 (M+) or X5 (M-) to browse installation guides and training, or search by error code or symptom.");
+    }
+    selectTreeLinks(id, page?.parent);
     viewBody.scrollTop = 0;
   }
 
@@ -361,7 +328,7 @@ async function initialize() {
         return entryCode === key || entryCode.replace(/\(\d+\)$/, "") === key;
       }
       if (looksLikeCode) return entry.text.split(" ").includes(key);
-      return terms.every(term => entry.text.includes(term));
+      return terms.every(term => /^E\d+$/.test(term) ? entry.text.split(" ").includes(term) : entry.text.includes(term));
     });
     const priorities = { Solution: 0, "Error Code": 1, Guide: 2, Manual: 3, Training: 3 };
     const score = entry => terms.filter(term => entry.titleText.includes(term)).length;
