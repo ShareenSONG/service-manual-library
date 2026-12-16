@@ -216,7 +216,7 @@ async function initialize() {
   const catalog = [];
 
   for (const model of models) {
-    const series = model.id === "x7" ? "X7 (M+)" : "X5 (M-)";
+    const series = model.id === "x7" ? "X7" : "X5";
     const route = id => model.id + "-" + id;
     const sections = new Map(model.sections.map(section => [section.id, section]));
     const folders = new Map([MANUAL, CODED, SYMPTOMS].map(name => [name, []]));
@@ -304,7 +304,7 @@ async function initialize() {
     } else if (page) {
       showPdf(page.file, title, page);
     } else {
-      showWelcome(siteTitle, "Choose X7 (M+) or X5 (M-) for installation and troubleshooting. Browse Specialized Training or search by error code or symptom.");
+      showWelcome(siteTitle, "Choose X7 or X5 for installation and troubleshooting. Browse Specialized Training or search by error code or symptom.");
     }
     selectTreeLinks(id, page?.parent);
     viewBody.scrollTop = 0;
