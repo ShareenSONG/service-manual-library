@@ -2,7 +2,7 @@
 
 [Open the service library](https://shareensong.github.io/service-manual-library/)
 
-Choose X7 (M+) or X5 (M-) for the installer manual, specialized training, and troubleshooting with or without an error code. Search results identify the series. Try `X5 E169`, `X7 E169`, or `pump noise`. Both series share the same training catalog.
+Choose X7 (M+) or X5 (M-) for the installer manual and troubleshooting with or without an error code. Search results identify the series. Try `X5 E169`, `X7 E169`, or `pump noise`. Specialized Training has its own top-level directory.
 
 The original English PDFs are available under `public/content/x7` and `public/content/x5`. Chapter and troubleshooting extracts retain whole pages. Topics sharing a page can include adjacent content. Links include the series because section numbers and error codes can differ.
 

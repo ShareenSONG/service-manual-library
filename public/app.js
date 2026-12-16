@@ -219,7 +219,7 @@ async function initialize() {
     const series = model.id === "x7" ? "X7 (M+)" : "X5 (M-)";
     const route = id => model.id + "-" + id;
     const sections = new Map(model.sections.map(section => [section.id, section]));
-    const folders = new Map([MANUAL, TRAINING, CODED, SYMPTOMS].map(name => [name, []]));
+    const folders = new Map([MANUAL, CODED, SYMPTOMS].map(name => [name, []]));
 
     function register(item, category, kind, keywords = "", visible = true) {
       const id = route(item.id);
@@ -227,7 +227,7 @@ async function initialize() {
       pages.set(id, { ...item, detail, parent: item.parent && route(item.parent) });
       if (visible) folders.get(category).push(listItem(item.title, { id, glyph: "document" }));
       if (!kind) return;
-      const scope = category === MANUAL ? "manual" : category === TRAINING ? "training" : "solutions";
+      const scope = category === MANUAL ? "manual" : "solutions";
       catalog.push({
         id, label: item.title, code: item.code, detail, kind, scope,
         text: searchText([series, item.title, keywords].join(" ")),
@@ -250,7 +250,6 @@ async function initialize() {
         register(section, key === "16.3" ? SYMPTOMS : CODED, "Guide", "", key === "16.4" || key === "16.2");
       }
     }
-    for (const lesson of training) register(lesson, TRAINING, "Training", lesson.keywords);
     for (const fault of model.faults) {
       const routes = fault.routes.length ? fault.routes : ["16.4"];
       for (const key of routes) {
@@ -267,6 +266,16 @@ async function initialize() {
     const children = Array.from(folders, ([name, items]) => listItem(name, { children: items }));
     directory.append(listItem(series, { children }));
   }
+  const lessons = training.map(lesson => {
+    pages.set(lesson.id, { ...lesson, detail: TRAINING });
+    catalog.push({
+      id: lesson.id, label: lesson.title, detail: TRAINING, kind: "Training", scope: "training",
+      text: searchText([lesson.title, lesson.keywords].join(" ")),
+      titleText: searchText(lesson.title),
+    });
+    return listItem(lesson.title, { id: lesson.id, glyph: "document" });
+  });
+  directory.append(listItem(TRAINING, { children: lessons }));
   tree.append(directory);
   const references = [
     ["solutions", "Solutions", "E169", "Enter a code such as E169, or describe a symptom such as “compressor won't start”."],
@@ -295,7 +304,7 @@ async function initialize() {
     } else if (page) {
       showPdf(page.file, title, page);
     } else {
-      showWelcome(siteTitle, "Choose X7 (M+) or X5 (M-) to browse installation guides and training, or search by error code or symptom.");
+      showWelcome(siteTitle, "Choose X7 (M+) or X5 (M-) for installation and troubleshooting. Browse Specialized Training or search by error code or symptom.");
     }
     selectTreeLinks(id, page?.parent);
     viewBody.scrollTop = 0;
