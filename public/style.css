@@ -136,27 +136,14 @@ a { color: inherit; }
 .welcome { min-height: 100%; display: grid; place-items: center; padding: 28px; text-align: center; }
 .welcome-inner { max-width: 660px; }
 .welcome-mark {
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 17px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 3px solid #4a5e55;
-  color: var(--mint);
+  width: min(210px, 76%);
+  aspect-ratio: 4.4;
+  margin: 0 auto 24px;
+  /* Center the wordmark within the original square transparent canvas. */
+  background: url("igarden-white.png") center / 119% auto no-repeat;
 }
-.welcome-mark .icon-book {
-  width: 40px;
-  height: 47px;
-  border-radius: 5px 4px 7px 5px;
-  background: var(--mint);
-  border: 0;
-  box-shadow: 4px 3px 0 -1px #262626, 7px 5px 0 -1px var(--mint);
-}
-.welcome-mark .icon-book::before { inset: 9px 7px auto; border-top: 4px solid #35564b; box-shadow: 0 9px #35564b; }
-.welcome-mark .icon-book::after { position: absolute; inset: auto 4px 5px; height: 5px; background: #35564b; border-radius: 2px; content: ""; }
-.welcome h1 { margin: 0 0 14px; font-size: clamp(24px, 2.6vw, 31px); line-height: 1.35; }
-.welcome p { margin: 0; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.75; color: #e4e4e4; }
+.welcome h1 { text-wrap: balance; margin: 0 0 14px; font-size: clamp(24px, 2.6vw, 31px); line-height: 1.35; }
+.welcome p { text-wrap: pretty; margin: 0; font-size: clamp(15px, 1.6vw, 19px); line-height: 1.75; color: #e4e4e4; }
 .icon { flex: none; display: inline-block; position: relative; width: 14px; height: 13px; color: inherit; }
 .icon-folder { height: 9px; border: 1px solid currentColor; border-radius: 2px; }
 .icon-folder::before { content: ""; position: absolute; top: -3px; left: -1px; width: 6px; height: 3px; border: 1px solid currentColor; border-bottom: 0; border-radius: 2px 2px 0 0; }

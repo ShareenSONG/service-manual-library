@@ -1,4 +1,4 @@
-# iGARDEN ATW Heat Pump Service Manual Library
+# iGarden ATW Heat Pump Service Manual Library
 
 [Open the service library](https://shareensong.github.io/service-manual-library/)
 

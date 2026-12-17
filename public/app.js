@@ -59,7 +59,6 @@ function showWelcome(title, description) {
   const inner = make("div", "welcome-inner");
   const mark = make("div", "welcome-mark");
   mark.setAttribute("aria-hidden", "true");
-  mark.append(icon("book"));
   inner.append(mark, make("h1", "", title), make("p", "", description));
   panel.append(inner);
   viewBody.replaceChildren(panel);
@@ -205,7 +204,7 @@ const symptomKeywords = {
   "16.3.9": "high pressure hot water tap tapping point",
 };
 
-const siteTitle = "iGARDEN ATW Heat Pump Service Manual Library";
+const siteTitle = "iGarden ATW Heat Pump Service Manual Library";
 
 async function initialize() {
   showWelcome(siteTitle, "Loading the service library…");
@@ -304,7 +303,7 @@ async function initialize() {
     } else if (page) {
       showPdf(page.file, title, page);
     } else {
-      showWelcome(siteTitle, "Choose INVER X7 or INVER X5 for installation and troubleshooting. Browse Specialized Training or search by error code or symptom.");
+      showWelcome(siteTitle, "Search by error code or symptom to find a solution. Select a model for installation guidance or browse Specialized Training.");
     }
     selectTreeLinks(id, page?.parent);
     viewBody.scrollTop = 0;
