@@ -205,7 +205,7 @@ const symptomKeywords = {
   "16.3.9": "high pressure hot water tap tapping point",
 };
 
-const siteTitle = "House Heat Pump Service Manual Library";
+const siteTitle = "iGARDEN ATW Heat Pump Service Manual Library";
 
 async function initialize() {
   showWelcome(siteTitle, "Loading the service library…");
